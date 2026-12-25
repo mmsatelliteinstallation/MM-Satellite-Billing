@@ -510,7 +510,7 @@ function createPDF(invoice) {
 
     y += 10;
 
-    pdf.setFontSize(11);
+    pdf.setFontSize(15);
 
     pdf.text("Contact: 072-4435490", 105, y, {
         align: "center"
@@ -523,7 +523,7 @@ function createPDF(invoice) {
 
     y += 10;
 
-    pdf.setFontSize(10);
+    pdf.setFontSize(12);
 
     pdf.text("Invoice No: " + invoice.invoiceNo, 15, y);
     y += 7;
@@ -610,7 +610,7 @@ function createPDF(invoice) {
     );
 
     y += 8;
-    pdf.setFontSize(13);
+    pdf.setFontSize(16);
 
     pdf.text(
         "TOTAL: Rs. " + Number(invoice.total).toFixed(2),

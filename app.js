@@ -551,7 +551,6 @@ function createPDF(invoice) {
 
     pdf.text("Description", 15, y);
     pdf.text("Qty", 115, y);
-    pdf.text("Price", 140, y);
     pdf.text("Amount", 195, y, { align: "right" });
 
     y += 3;
@@ -574,12 +573,7 @@ function createPDF(invoice) {
         pdf.text(itemName, 15, y);
         pdf.text(String(item.qty), 115, y);
 
-        pdf.text(
-            Number(item.price).toFixed(2),
-            140,
-            y
-        );
-
+    
         pdf.text(
             Number(item.amount).toFixed(2),
             195,
@@ -646,9 +640,10 @@ function downloadPDF(invoice) {
     pdf.save(invoice.invoiceNo + ".pdf");
 }
 
-// =====================================
-// SMS WITH FULL INVOICE DETAILS
-// =====================================
+
+ // =====================================
+ // SMS WITH FULL INVOICE DETAILS
+ // =====================================
 
 function createSMS(invoice) {
     let message =
@@ -664,8 +659,6 @@ function createSMS(invoice) {
             (index + 1) + ". " +
             item.name + "\n" +
             "Qty: " + item.qty + "\n" +
-            "Price: Rs. " +
-            Number(item.price).toFixed(2) + "\n" +
             "Amount: Rs. " +
             Number(item.amount).toFixed(2) + "\n";
     });
@@ -681,6 +674,8 @@ function createSMS(invoice) {
 
     return message;
 }
+
+
 
 function sendSMS(invoice) {
     const number = getInternationalNumber(

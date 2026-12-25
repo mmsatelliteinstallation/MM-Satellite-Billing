@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+
+    <title>MM Satellite Billing</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ADMIN LOGIN -->
+    <section id="loginSection" class="content">
+
+        <h2>🔐 Admin Login</h2>
+
+        <input
+            type="email"
+            id="adminEmail"
+            placeholder="Admin Email"
+            required
+        >
+
+        <input
+            type="password"
+            id="adminPassword"
+            placeholder="Password"
+            required
+        >
+
+        <button type="button" id="loginButton">
+            Login
+        </button>
+
+        <p id="loginError" style="color:red;"></p>
+
+    </section>
+
+
+    <!-- MAIN APPLICATION -->
+    <main class="main" id="appContent" style="display:none;">
+
+        <!-- HEADER -->
+        <header class="app-header">
+
+            <div>
+                <h1>📡 MM SATELLITE</h1>
+                <p>Billing Management System</p>
+            </div>
+
+            <button type="button" id="logoutButton">
+                Logout
+            </button>
+
+        </header>
+
+
+        <!-- MAIN MENU -->
+        <section id="mainMenu">
+
+            <div class="menu-title">
+                <h2>Welcome</h2>
+                <p>Select an option to continue</p>
+            </div>
+
+            <div class="app-menu">
+
+                <button type="button" onclick="showPage('dashboard')">
+                    <span>📊</span>
+                    Dashboard
+                </button>
+
+                <button type="button" onclick="newInvoice()">
+                    <span>🧾</span>
+                    New Invoice
+                </button>
+
+                <button type="button" onclick="showPage('customersSection')">
+                    <span>👥</span>
+                    Customers
+                </button>
+
+                <button type="button" onclick="showPage('invoiceHistory')">
+                    <span>📁</span>
+                    Invoice History
+                </button>
+
+                <button type="button" onclick="showPage('reportsSection')">
+                    <span>📈</span>
+                    Income Reports
+                </button>
+
+                <button type="button" onclick="showPage('settingsSection')">
+                    <span>⚙️</span>
+                    Settings
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section class="content app-page" id="dashboard">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>📊 Dashboard</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <h3>Customers</h3>
+                    <h2 id="customers">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Bills</h3>
+                    <h2 id="bills">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Income</h3>
+                    <h2 id="income">Rs. 0.00</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NEW INVOICE -->
+        <section class="content app-page" id="invoiceSection">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>🧾 Create New Invoice</h2>
+
+            <div class="invoice-form">
+
+                <h3>Customer Details</h3>
+
+                <label for="customerName">Customer Name</label>
+
+                <input
+                    type="text"
+                    id="customerName"
+                    placeholder="Enter customer name"
+                    autocomplete="name"
+                >
+
+                <label for="customerPhone">Phone Number</label>
+
+                <input
+                    type="tel"
+                    id="customerPhone"
+                    placeholder="07XXXXXXXX"
+                    autocomplete="tel"
+                >
+
+                <label for="customerAddress">Customer Address</label>
+
+                <textarea
+                    id="customerAddress"
+                    placeholder="Enter customer address"
+                    rows="3"
+                ></textarea>
+
+                <hr>
+
+                <h3>Services / Items</h3>
+
+                <div id="serviceList"></div>
+
+                <button type="button" id="addService">
+                    + Add Another Item
+                </button>
+
+                <hr>
+
+                <h3>Invoice Summary</h3>
+
+                <label>Sub Total</label>
+
+                <h2 id="subtotalAmount">Rs. 0.00</h2>
+
+                <label for="discount">Discount (Rs.)</label>
+
+                <input
+                    type="number"
+                    id="discount"
+                    value="0"
+                    min="0"
+                    step="0.01"
+                >
+
+                <label>Total Amount</label>
+
+                <h2 id="totalAmount">Rs. 0.00</h2>
+
+                <button type="button" id="saveInvoice">
+                    SAVE INVOICE
+                </button>
+
+                <div id="invoiceShareButtons"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CUSTOMERS -->
+        <section class="content app-page" id="customersSection">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>👥 Customers</h2>
+
+            <div id="customerRecords">
+                <p class="empty">No customers available yet.</p>
+            </div>
+
+        </section>
+
+
+        <!-- INVOICE HISTORY -->
+        <section class="content app-page" id="invoiceHistory">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>📁 Invoice History</h2>
+
+            <div id="invoiceHistoryList">
+                <p class="empty">No invoices available yet.</p>
+            </div>
+
+        </section>
+
+
+        <!-- INCOME REPORTS -->
+        <section class="content app-page" id="reportsSection">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>📈 Income Reports</h2>
+
+            <hr>
+
+            <h3>Monthly Income Report</h3>
+
+            <label for="reportMonth">Select Month</label>
+
+            <input type="month" id="reportMonth">
+
+            <button
+                type="button"
+                onclick="showMonthlyReport()"
+            >
+                VIEW REPORT
+            </button>
+
+            <hr>
+
+            <h3 id="monthlyIncome">
+                Total Income: Rs. 0.00
+            </h3>
+
+            <h3 id="monthlyBills">
+                Total Bills: 0
+            </h3>
+
+            <div id="monthlyReportList">
+                <p>Select a month to view the report.</p>
+            </div>
+
+            <hr>
+
+            <h3>All Time Summary</h3>
+
+            <h3 id="reportIncome">
+                Total Income: Rs. 0.00
+            </h3>
+
+            <p id="reportBills">Total Bills: 0</p>
+
+        </section>
+
+
+        <!-- SETTINGS -->
+        <section class="content app-page" id="settingsSection">
+
+            <button type="button" class="back-btn" onclick="showHome()">
+                ← Back to Menu
+            </button>
+
+            <h2>⚙️ Settings</h2>
+
+            <hr>
+
+            <h3>Business Details</h3>
+
+            <p>Business Name: MM Satellite Installation</p>
+
+            <p>Contact Number: 072-4435490</p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>MM Satellite Installation © 2026</p>
+
+            <p>Billing Management System</p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- PDF LIBRARY -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>

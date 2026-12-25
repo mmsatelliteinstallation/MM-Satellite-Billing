@@ -63,7 +63,7 @@ function getInvoices() {
 }
 
 // =====================================
-// FIREBASE INVOICE DATABASE
+// FIREBASE DATABASE
 // =====================================
 
 async function loadInvoicesFromFirebase() {
@@ -90,7 +90,6 @@ async function createInvoiceRecord(invoiceData) {
     let savedInvoice = null;
 
     await runTransaction(db, async transaction => {
-
         const counterSnapshot = await transaction.get(counterRef);
 
         const lastNumber = counterSnapshot.exists()
@@ -139,7 +138,6 @@ async function migrateOldInvoices() {
     );
 
     for (const oldInvoice of oldInvoices) {
-
         const legacyKey = String(oldInvoice.invoiceNo || "");
 
         if (!legacyKey || existingKeys.has(legacyKey)) {
@@ -173,7 +171,6 @@ async function migrateOldInvoices() {
 // =====================================
 
 async function adminLogin() {
-
     const email = document.getElementById("adminEmail").value.trim();
     const password = document.getElementById("adminPassword").value;
 
@@ -191,7 +188,6 @@ async function adminLogin() {
     errorElement.textContent = "";
 
     try {
-
         const result = await signInWithEmailAndPassword(
             auth,
             email,
@@ -203,19 +199,15 @@ async function adminLogin() {
 
             errorElement.textContent =
                 "Access denied. Admin account only.";
-
         }
 
     } catch (error) {
-
         errorElement.textContent =
             "Login failed: " + error.message;
 
     } finally {
-
         loginButton.disabled = false;
         loginButton.textContent = "Login";
-
     }
 }
 
@@ -228,22 +220,16 @@ async function adminLogout() {
 }
 
 function showLogin() {
-
     document.getElementById("loginSection").style.display = "block";
-
     document.getElementById("appContent").style.display = "none";
 }
 
 async function showApplication() {
-
     document.getElementById("loginSection").style.display = "none";
-
     document.getElementById("appContent").style.display = "block";
 
     try {
-
         await loadInvoicesFromFirebase();
-
         await migrateOldInvoices();
 
         updateDashboard();
@@ -257,20 +243,16 @@ async function showApplication() {
         }
 
         calculateInvoice();
-
         showHome();
 
     } catch (error) {
-
         console.error(error);
-
         alert("Database error: " + error.message);
-
     }
 }
 
 // =====================================
-// SERVICE DROPDOWN
+// SERVICE / ITEM DROPDOWN
 // =====================================
 
 function getServiceOptions() {
@@ -278,7 +260,6 @@ function getServiceOptions() {
 }
 
 function addServiceRow() {
-
     const serviceList = document.getElementById("serviceList");
 
     if (!serviceList) return;
@@ -296,18 +277,13 @@ function addServiceRow() {
     select.appendChild(defaultOption);
 
     getServiceOptions().forEach(name => {
-
         const option = document.createElement("option");
-
         option.value = name;
         option.textContent = name;
-
         select.appendChild(option);
-
     });
 
     const price = document.createElement("input");
-
     price.type = "number";
     price.className = "price";
     price.placeholder = "Price (Rs.)";
@@ -315,7 +291,6 @@ function addServiceRow() {
     price.step = "0.01";
 
     const qty = document.createElement("input");
-
     qty.type = "number";
     qty.className = "qty";
     qty.placeholder = "Qty";
@@ -323,24 +298,18 @@ function addServiceRow() {
     qty.value = "1";
 
     const remove = document.createElement("button");
-
     remove.type = "button";
     remove.className = "remove-service";
     remove.textContent = "✖";
 
     remove.addEventListener("click", () => {
-
         row.remove();
-
         calculateInvoice();
-
     });
 
     [select, price, qty].forEach(element => {
-
         element.addEventListener("input", calculateInvoice);
         element.addEventListener("change", calculateInvoice);
-
     });
 
     row.append(select, price, qty);
@@ -357,7 +326,6 @@ function addServiceRow() {
 // =====================================
 
 function getInvoiceItems() {
-
     const rows = document.querySelectorAll(
         "#serviceList .service-row"
     );
@@ -365,7 +333,6 @@ function getInvoiceItems() {
     const result = [];
 
     rows.forEach(row => {
-
         const name = row.querySelector(".service")?.value;
 
         const price = Number(
@@ -377,16 +344,13 @@ function getInvoiceItems() {
         );
 
         if (name && price > 0 && qty > 0) {
-
             result.push({
                 name,
                 price,
                 qty,
                 amount: price * qty
             });
-
         }
-
     });
 
     return result;
@@ -397,7 +361,6 @@ function getInvoiceItems() {
 // =====================================
 
 function calculateInvoice() {
-
     const invoiceItems = getInvoiceItems();
 
     const subtotal = invoiceItems.reduce(
@@ -440,7 +403,6 @@ function calculateInvoice() {
 // =====================================
 
 function getInvoiceDate() {
-
     const now = new Date();
 
     const iso = [
@@ -463,7 +425,6 @@ function getInvoiceDate() {
 // =====================================
 
 function updateDashboard() {
-
     const allInvoices = getInvoices();
 
     const totalIncome = allInvoices.reduce(
@@ -513,7 +474,6 @@ function updateDashboard() {
 // =====================================
 
 function getInternationalNumber(phone) {
-
     let number = String(phone || "").replace(/\D/g, "");
 
     if (number.startsWith("0")) {
@@ -530,16 +490,14 @@ function getInternationalNumber(phone) {
 // =====================================
 
 function createPDF(invoice) {
-
     if (!window.jspdf || !window.jspdf.jsPDF) {
-
-        alert("PDF library load wela naha. Internet connection eka check karanna.");
-
+        alert(
+            "PDF library load wela naha. Internet connection eka check karanna."
+        );
         return null;
     }
 
     const { jsPDF } = window.jspdf;
-
     const pdf = new jsPDF();
 
     let y = 20;
@@ -561,7 +519,6 @@ function createPDF(invoice) {
     y += 15;
 
     pdf.setFontSize(16);
-
     pdf.text("INVOICE", 15, y);
 
     y += 10;
@@ -581,14 +538,12 @@ function createPDF(invoice) {
     y += 7;
 
     if (invoice.customerAddress) {
-
         const addressLines = pdf.splitTextToSize(
             "Address: " + invoice.customerAddress,
             180
         );
 
         pdf.text(addressLines, 15, y);
-
         y += addressLines.length * 6;
     }
 
@@ -600,22 +555,21 @@ function createPDF(invoice) {
     pdf.text("Amount", 195, y, { align: "right" });
 
     y += 3;
-
     pdf.line(15, y, 195, y);
-
     y += 8;
 
-    invoice.items.forEach(item => {
-
-        if (y > 270) {
-            pdf.addPage();
-            y = 20;
-        }
-
+    (invoice.items || []).forEach(item => {
         const itemName = pdf.splitTextToSize(
             String(item.name),
             90
         );
+
+        const rowHeight = Math.max(itemName.length * 6, 8);
+
+        if (y + rowHeight > 270) {
+            pdf.addPage();
+            y = 20;
+        }
 
         pdf.text(itemName, 15, y);
         pdf.text(String(item.qty), 115, y);
@@ -633,8 +587,7 @@ function createPDF(invoice) {
             { align: "right" }
         );
 
-        y += Math.max(itemName.length * 6, 8);
-
+        y += rowHeight;
     });
 
     if (y > 250) {
@@ -643,9 +596,7 @@ function createPDF(invoice) {
     }
 
     y += 5;
-
     pdf.line(120, y, 195, y);
-
     y += 8;
 
     pdf.text(
@@ -665,7 +616,6 @@ function createPDF(invoice) {
     );
 
     y += 8;
-
     pdf.setFontSize(13);
 
     pdf.text(
@@ -676,7 +626,6 @@ function createPDF(invoice) {
     );
 
     y += 18;
-
     pdf.setFontSize(10);
 
     pdf.text(
@@ -690,7 +639,6 @@ function createPDF(invoice) {
 }
 
 function downloadPDF(invoice) {
-
     const pdf = createPDF(invoice);
 
     if (!pdf) return;
@@ -699,26 +647,49 @@ function downloadPDF(invoice) {
 }
 
 // =====================================
-// SMS
+// SMS WITH FULL INVOICE DETAILS
 // =====================================
 
 function createSMS(invoice) {
-
-    return (
+    let message =
         "MM SATELLITE INSTALLATION\n" +
         "Invoice: " + invoice.invoiceNo + "\n" +
         "Date: " + invoice.date + "\n" +
-        "Customer: " + invoice.customerName + "\n" +
-        "Total: Rs. " + Number(invoice.total).toFixed(2) + "\n" +
-        "Thank you!"
-    );
+        "Customer: " + invoice.customerName + "\n\n";
+
+    message += "SERVICES / ITEMS:\n";
+
+    (invoice.items || []).forEach((item, index) => {
+        message +=
+            (index + 1) + ". " +
+            item.name + "\n" +
+            "Qty: " + item.qty + "\n" +
+            "Price: Rs. " +
+            Number(item.price).toFixed(2) + "\n" +
+            "Amount: Rs. " +
+            Number(item.amount).toFixed(2) + "\n";
+    });
+
+    message +=
+        "\nSubtotal: Rs. " +
+        Number(invoice.subtotal).toFixed(2) +
+        "\nDiscount: Rs. " +
+        Number(invoice.discount).toFixed(2) +
+        "\nTOTAL: Rs. " +
+        Number(invoice.total).toFixed(2) +
+        "\n\nThank you for choosing MM Satellite Installation.";
+
+    return message;
 }
 
 function sendSMS(invoice) {
+    const number = getInternationalNumber(
+        invoice.customerPhone
+    );
 
-    const number = getInternationalNumber(invoice.customerPhone);
-
-    const message = encodeURIComponent(createSMS(invoice));
+    const message = encodeURIComponent(
+        createSMS(invoice)
+    );
 
     window.location.href =
         "sms:" + number + "?body=" + message;
@@ -729,6 +700,15 @@ function sendSMS(invoice) {
 // =====================================
 
 async function shareWhatsApp(invoice) {
+    const phone = (invoice.customerPhone || "")
+        .replace(/\D/g, "");
+
+    if (!phone) {
+        alert("Customer phone number eka naha!");
+        return;
+    }
+
+    const whatsappNumber = getInternationalNumber(phone);
 
     const pdf = createPDF(invoice);
 
@@ -742,35 +722,36 @@ async function shareWhatsApp(invoice) {
         { type: "application/pdf" }
     );
 
+    const whatsappURL =
+        "https://wa.me/" + whatsappNumber;
+
+    // Open customer WhatsApp chat
+    window.open(whatsappURL, "_blank");
+
+    // Share PDF using Android / browser share menu
     if (
         navigator.share &&
         navigator.canShare &&
         navigator.canShare({ files: [pdfFile] })
     ) {
-
         try {
-
             await navigator.share({
                 files: [pdfFile],
                 title: invoice.invoiceNo
             });
 
         } catch (error) {
-
             if (error.name !== "AbortError") {
                 alert("PDF sharing failed: " + error.message);
             }
-
         }
 
     } else {
-
         pdf.save(invoice.invoiceNo + ".pdf");
 
         alert(
-            "PDF download una. Dan WhatsApp open karala PDF eka attach karanna."
+            "PDF downloaded. WhatsApp chat eka open karala PDF attach karanna."
         );
-
     }
 }
 
@@ -779,8 +760,9 @@ async function shareWhatsApp(invoice) {
 // =====================================
 
 function showShareButtons(invoice) {
-
-    const container = document.getElementById("invoiceShareButtons");
+    const container = document.getElementById(
+        "invoiceShareButtons"
+    );
 
     if (!container) return;
 
@@ -814,30 +796,24 @@ function showShareButtons(invoice) {
 // =====================================
 
 function clearInvoiceForm() {
-
     [
         "customerName",
         "customerPhone",
         "customerAddress",
         "discount"
     ].forEach(id => {
-
         const element = document.getElementById(id);
 
         if (element) {
             element.value = id === "discount" ? "0" : "";
         }
-
     });
 
     const serviceList = document.getElementById("serviceList");
 
     if (serviceList) {
-
         serviceList.innerHTML = "";
-
         addServiceRow();
-
     }
 
     calculateInvoice();
@@ -848,7 +824,6 @@ function clearInvoiceForm() {
 // =====================================
 
 async function saveInvoice() {
-
     const saveButton = document.getElementById("saveInvoice");
 
     const customerName =
@@ -861,18 +836,16 @@ async function saveInvoice() {
         document.getElementById("customerAddress")?.value.trim();
 
     if (!customerName || !customerPhone) {
-
-        alert("Customer name saha phone number eka athulath karanna.");
-
+        alert(
+            "Customer name saha phone number eka athulath karanna."
+        );
         return;
     }
 
     const calculation = calculateInvoice();
 
     if (calculation.invoiceItems.length === 0) {
-
         alert("At least one service or item add karanna.");
-
         return;
     }
 
@@ -882,7 +855,6 @@ async function saveInvoice() {
     }
 
     try {
-
         const date = getInvoiceDate();
 
         const invoiceData = {
@@ -921,18 +893,14 @@ async function saveInvoice() {
         showPage("invoiceSection");
 
     } catch (error) {
-
         console.error(error);
-
         alert("Invoice save failed: " + error.message);
 
     } finally {
-
         if (saveButton) {
             saveButton.disabled = false;
             saveButton.textContent = "SAVE INVOICE";
         }
-
     }
 }
 
@@ -941,8 +909,9 @@ async function saveInvoice() {
 // =====================================
 
 function renderInvoiceHistory() {
-
-    const container = document.getElementById("invoiceHistoryList");
+    const container = document.getElementById(
+        "invoiceHistoryList"
+    );
 
     if (!container) return;
 
@@ -951,20 +920,15 @@ function renderInvoiceHistory() {
     container.innerHTML = "";
 
     if (allInvoices.length === 0) {
-
         container.innerHTML = "<p>No invoices found.</p>";
-
         return;
     }
 
     allInvoices.forEach(invoice => {
-
         const card = document.createElement("div");
-
         card.className = "history-card";
 
         const title = document.createElement("h3");
-
         title.textContent = invoice.invoiceNo;
 
         const details = document.createElement("p");
@@ -989,13 +953,11 @@ function renderInvoiceHistory() {
         del.textContent = "Delete";
 
         del.addEventListener("click", async () => {
-
             if (!confirm("Me invoice eka delete karannada?")) {
                 return;
             }
 
             try {
-
                 await deleteDoc(
                     doc(db, "invoices", invoice.id)
                 );
@@ -1011,17 +973,13 @@ function renderInvoiceHistory() {
                 alert("Invoice deleted successfully.");
 
             } catch (error) {
-
                 alert("Delete failed: " + error.message);
-
             }
-
         });
 
         card.append(title, details, download, del);
 
         container.appendChild(card);
-
     });
 }
 
@@ -1030,7 +988,6 @@ function renderInvoiceHistory() {
 // =====================================
 
 function renderCustomers() {
-
     const container = document.getElementById("customerRecords");
 
     if (!container) return;
@@ -1038,46 +995,36 @@ function renderCustomers() {
     const customerMap = new Map();
 
     getInvoices().forEach(invoice => {
-
         customerMap.set(invoice.customerPhone, {
             name: invoice.customerName,
             phone: invoice.customerPhone,
             address: invoice.customerAddress || ""
         });
-
     });
 
     container.innerHTML = "";
 
     if (customerMap.size === 0) {
-
         container.innerHTML = "<p>No customers found.</p>";
-
         return;
     }
 
     customerMap.forEach(customer => {
-
         const card = document.createElement("div");
-
         card.className = "customer-card";
 
         const name = document.createElement("h3");
-
         name.textContent = customer.name;
 
         const phone = document.createElement("p");
-
         phone.textContent = "Phone: " + customer.phone;
 
         const address = document.createElement("p");
-
         address.textContent = "Address: " + customer.address;
 
         card.append(name, phone, address);
 
         container.appendChild(card);
-
     });
 }
 
@@ -1086,18 +1033,14 @@ function renderCustomers() {
 // =====================================
 
 function showMonthlyReport() {
-
     const month = document.getElementById("reportMonth")?.value;
 
     if (!month) {
-
         alert("Please select a month.");
-
         return;
     }
 
     const monthlyInvoices = getInvoices().filter(invoice => {
-
         if (invoice.dateISO) {
             return invoice.dateISO.startsWith(month);
         }
@@ -1109,7 +1052,6 @@ function showMonthlyReport() {
         return (
             parts[2] + "-" + parts[1].padStart(2, "0") === month
         );
-
     });
 
     const income = monthlyInvoices.reduce(
@@ -1118,37 +1060,27 @@ function showMonthlyReport() {
     );
 
     const incomeElement = document.getElementById("monthlyIncome");
-
     const billsElement = document.getElementById("monthlyBills");
-
     const list = document.getElementById("monthlyReportList");
 
     if (incomeElement) {
-
         incomeElement.textContent =
             "Total Income: Rs. " + income.toFixed(2);
-
     }
 
     if (billsElement) {
-
         billsElement.textContent =
             "Total Bills: " + monthlyInvoices.length;
-
     }
 
     if (list) {
-
         list.innerHTML = "";
 
         if (monthlyInvoices.length === 0) {
-
             list.textContent = "No invoices for this month.";
 
         } else {
-
             monthlyInvoices.forEach(invoice => {
-
                 const row = document.createElement("p");
 
                 row.textContent =
@@ -1157,11 +1089,8 @@ function showMonthlyReport() {
                     Number(invoice.total).toFixed(2);
 
                 list.appendChild(row);
-
             });
-
         }
-
     }
 }
 
@@ -1170,7 +1099,6 @@ function showMonthlyReport() {
 // =====================================
 
 function showPage(pageId) {
-
     const mainMenu = document.getElementById("mainMenu");
 
     if (mainMenu) {
@@ -1191,7 +1119,6 @@ function showPage(pageId) {
 }
 
 function showHome() {
-
     document.querySelectorAll(".app-page").forEach(page => {
         page.style.display = "none";
     });
@@ -1206,10 +1133,11 @@ function showHome() {
 }
 
 function newInvoice() {
-
     currentInvoice = null;
 
-    const buttons = document.getElementById("invoiceShareButtons");
+    const buttons = document.getElementById(
+        "invoiceShareButtons"
+    );
 
     if (buttons) {
         buttons.innerHTML = "";
@@ -1235,56 +1163,35 @@ window.showMonthlyReport = showMonthlyReport;
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // Hide app pages initially
-
     document.querySelectorAll(".app-page").forEach(page => {
         page.style.display = "none";
     });
 
-    // Login button
-
     document.getElementById("loginButton")
         ?.addEventListener("click", adminLogin);
-
-    // Logout button
 
     document.getElementById("logoutButton")
         ?.addEventListener("click", adminLogout);
 
-    // Add service button
-
     document.getElementById("addService")
         ?.addEventListener("click", addServiceRow);
-
-    // Discount calculation
 
     document.getElementById("discount")
         ?.addEventListener("input", calculateInvoice);
 
-    // Save invoice button
-
     document.getElementById("saveInvoice")
         ?.addEventListener("click", saveInvoice);
 
-    // Enter key login
-
     document.getElementById("adminPassword")
         ?.addEventListener("keydown", event => {
-
             if (event.key === "Enter") {
                 adminLogin();
             }
-
         });
 
-    // Firebase authentication state
-
     onAuthStateChanged(auth, async user => {
-
         if (user) {
-
             if (user.uid !== ADMIN_UID) {
-
                 await signOut(auth);
 
                 showLogin();
@@ -1298,11 +1205,8 @@ document.addEventListener("DOMContentLoaded", () => {
             await showApplication();
 
         } else {
-
             showLogin();
-
         }
-
     });
 
 });

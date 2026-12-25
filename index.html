@@ -7,6 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
 
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0b3d91">
+<meta name="mobile-web-app-capable" content="yes">
+
     <title>MM Satellite Billing</title>
 
     <link rel="stylesheet" href="style.css">
@@ -338,6 +342,14 @@
 
     <!-- MAIN JAVASCRIPT -->
     <script type="module" src="app.js"></script>
+    <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("SW Error:", error));
+  });
+}
+</script>
 
 </body>
 </html>

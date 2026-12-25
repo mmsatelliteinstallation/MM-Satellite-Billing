@@ -523,7 +523,7 @@ function createPDF(invoice) {
 
     y += 10;
 
-    pdf.setFontSize(13);
+    pdf.setFontSize(14);
 
     pdf.text("Invoice No: " + invoice.invoiceNo, 15, y);
     y += 7;
@@ -620,7 +620,7 @@ function createPDF(invoice) {
     );
 
     y += 18;
-    pdf.setFontSize(12);
+    pdf.setFontSize(13);
 
     pdf.text(
         "Thank you for your business!",
